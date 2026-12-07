@@ -26,6 +26,7 @@ class HeroStats {
     this.partyWins = 0,
     this.eventsDone = 0,
     this.purchasesMade = 0,
+    this.privacyWeeks = 0,
   });
 
   static const empty = HeroStats(
@@ -75,6 +76,9 @@ class HeroStats {
   /// Things bought with gold.
   final int purchasesMade;
 
+  /// Weekly privacy quests done.
+  final int privacyWeeks;
+
   int get level => Levels.levelFor(xp);
   int get xpIntoLevel => xp - Levels.xpAt(level);
   int get xpForNext => Levels.xpAt(level + 1) - Levels.xpAt(level);
@@ -115,16 +119,19 @@ class HeroStats {
         }
       }
     }
-    // Rewards from ZT Tasks (capped per day, the same on every phone) and
-    // parties. They don't count towards the streak.
+    // Rewards from ZT Tasks (capped per day, the same on every phone),
+    // parties and weekly privacy quests. They don't count towards the streak.
     var tasks = 0;
     var wins = 0;
+    var privacy = 0;
     final tasksByDay = <String, int>{};
     for (final r in [...rewards]..sort((a, b) => a.id.compareTo(b.id))) {
       if (r.source == RewardSource.task) {
         final n = tasksByDay[r.day] = (tasksByDay[r.day] ?? 0) + 1;
         if (n > tasksPerDay) continue;
         tasks++;
+      } else if (r.source == RewardSource.privacy) {
+        privacy++;
       } else {
         wins++;
       }
@@ -190,6 +197,7 @@ class HeroStats {
       partyWins: wins,
       eventsDone: events,
       purchasesMade: purchases.length,
+      privacyWeeks: privacy,
     );
   }
 }

@@ -1381,4 +1381,57 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get statBosses => 'מפלצות';
+
+  @override
+  String get privacyQuestTitle => 'משימת הפרטיות של השבוע';
+
+  @override
+  String privacyQuestFix(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'לתקן אחד מ-$n הדברים ש-ZT Privacy מצביעה עליהם',
+      one: 'לתקן את הדבר ש-ZT Privacy מצביעה עליו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyQuestClear => 'לפתוח את ZT Privacy השבוע בלי שום דבר לתקן';
+
+  @override
+  String get privacyQuestCheck => 'לפתוח את ZT Privacy השבוע כדי לבדוק';
+
+  @override
+  String privacyQuestDone(int xp) {
+    return 'בוצע השבוע: $xp XP';
+  }
+
+  @override
+  String get privacyQuestNoScore => 'יש לפתוח את ZT Privacy פעם אחת כדי להתחיל';
+
+  @override
+  String privacyQuestReward(int xp, int gold) {
+    return '$xp XP ו-$gold זהב, פעם בשבוע. Quests רואה רק את הציון וכמה דברים פתוחים, אף פעם לא אילו.';
+  }
+
+  @override
+  String get privacyNotOpened => 'ZT Privacy לא נפתחה.';
+
+  @override
+  String get achPrivacy1 => 'פרטיות קודם כול';
+
+  @override
+  String get achPrivacy10 => 'פרטיות כהרגל';
+
+  @override
+  String achDoPrivacy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'להשלים $n משימות פרטיות שבועיות',
+      one: 'להשלים משימת פרטיות שבועית',
+    );
+    return '$_temp0';
+  }
 }

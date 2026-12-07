@@ -143,6 +143,8 @@
     </application>
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- ZT Privacy's score and open count, for the weekly privacy quest. -->
+        <package android:name="dev.sagron.zerotrustprivacy" />
         <intent>
             <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
         </intent>

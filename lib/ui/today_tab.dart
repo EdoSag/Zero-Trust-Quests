@@ -17,6 +17,7 @@ import 'hero_card.dart';
 import 'labels.dart';
 import 'quest_card.dart';
 import '../party/party_pages.dart';
+import '../privacy/privacy_today.dart';
 import '../tasks/tasks_today.dart';
 
 /// Today's daily quests, one per goal, under the hero card. Epic quests a
@@ -101,6 +102,7 @@ class TodayTab extends ConsumerWidget {
             ),
           ),
         const TasksTodayCard(),
+        const PrivacyQuestCard(),
       ],
     );
   }

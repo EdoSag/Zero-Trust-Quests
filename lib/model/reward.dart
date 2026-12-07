@@ -6,7 +6,10 @@ enum RewardSource {
   task,
 
   /// A party's boss, beaten together.
-  party;
+  party,
+
+  /// The weekly privacy quest, from ZT Privacy's score on this phone.
+  privacy;
 
   static RewardSource? parse(Object? v) {
     for (final s in RewardSource.values) {
@@ -22,7 +25,8 @@ enum RewardSource {
 ///
 /// - `task-<taskId>`: a one-off task, ticked off;
 /// - `task-<taskId>-<dueDay>`: one round of a repeating task;
-/// - `party-<spaceId>-<round>`: a party's boss, beaten.
+/// - `party-<spaceId>-<round>`: a party's boss, beaten;
+/// - `privacy-<monday>`: the week's privacy quest.
 @immutable
 class Reward {
   const Reward({
@@ -46,7 +50,7 @@ class Reward {
   /// What earned it: the task's title, or the boss's name.
   final String title;
 
-  /// The task id, or the party's space id.
+  /// The task id, the party's space id, or the privacy quest's week.
   final String ref;
 
   Map<String, Object?> toJson() => {

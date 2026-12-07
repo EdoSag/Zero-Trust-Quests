@@ -2388,6 +2388,72 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Bosses'**
   String get statBosses;
+
+  /// No description provided for @privacyQuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy quest of the week'**
+  String get privacyQuestTitle;
+
+  /// No description provided for @privacyQuestFix.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Fix the one thing ZT Privacy points out} other{Fix one of the {n} things ZT Privacy points out}}'**
+  String privacyQuestFix(int n);
+
+  /// No description provided for @privacyQuestClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ZT Privacy this week with nothing to fix'**
+  String get privacyQuestClear;
+
+  /// No description provided for @privacyQuestCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ZT Privacy this week to check'**
+  String get privacyQuestCheck;
+
+  /// No description provided for @privacyQuestDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done this week: {xp} XP'**
+  String privacyQuestDone(int xp);
+
+  /// No description provided for @privacyQuestNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ZT Privacy once to start'**
+  String get privacyQuestNoScore;
+
+  /// No description provided for @privacyQuestReward.
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} XP and {gold} gold, once a week. Quests sees only the score and how many things are open, never which.'**
+  String privacyQuestReward(int xp, int gold);
+
+  /// No description provided for @privacyNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'ZT Privacy didn\'t open.'**
+  String get privacyNotOpened;
+
+  /// No description provided for @achPrivacy1.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy first'**
+  String get achPrivacy1;
+
+  /// No description provided for @achPrivacy10.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy habit'**
+  String get achPrivacy10;
+
+  /// No description provided for @achDoPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Finish a weekly privacy quest} other{Finish {n} weekly privacy quests}}'**
+  String achDoPrivacy(int n);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

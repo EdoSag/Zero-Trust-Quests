@@ -973,5 +973,47 @@
   "eventOnly": "Event",
   "eventEmblemLocked": "Won by finishing a seasonal event.",
   "statTasks": "Tasks",
-  "statBosses": "Bosses"
+  "statBosses": "Bosses",
+  "privacyQuestTitle": "Privacy quest of the week",
+  "privacyQuestFix": "{n, plural, =1{Fix the one thing ZT Privacy points out} other{Fix one of the {n} things ZT Privacy points out}}",
+  "@privacyQuestFix": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "privacyQuestClear": "Open ZT Privacy this week with nothing to fix",
+  "privacyQuestCheck": "Open ZT Privacy this week to check",
+  "privacyQuestDone": "Done this week: {xp} XP",
+  "@privacyQuestDone": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "privacyQuestNoScore": "Open ZT Privacy once to start",
+  "privacyQuestReward": "{xp} XP and {gold} gold, once a week. Quests sees only the score and how many things are open, never which.",
+  "@privacyQuestReward": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "gold": {
+        "type": "int"
+      }
+    }
+  },
+  "privacyNotOpened": "ZT Privacy didn't open.",
+  "achPrivacy1": "Privacy first",
+  "achPrivacy10": "Privacy habit",
+  "achDoPrivacy": "{n, plural, =1{Finish a weekly privacy quest} other{Finish {n} weekly privacy quests}}",
+  "@achDoPrivacy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

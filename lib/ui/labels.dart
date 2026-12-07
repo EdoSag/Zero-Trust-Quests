@@ -308,6 +308,8 @@ String achievementTitle(AppL10n l, String id) => switch (id) {
   'firstBoss' => l.achFirstBoss,
   'bosses10' => l.achBosses10,
   'firstEvent' => l.achFirstEvent,
+  'privacy1' => l.achPrivacy1,
+  'privacy10' => l.achPrivacy10,
   _ => l.achFirstPurchase,
 };
 
@@ -320,6 +322,7 @@ String achievementBody(AppL10n l, Achievement a) => switch (a.metric) {
   AchievementMetric.partyWins => l.achDoBosses(a.target),
   AchievementMetric.events => l.achDoEvent,
   AchievementMetric.purchases => l.achDoPurchase,
+  AchievementMetric.privacy => l.achDoPrivacy(a.target),
 };
 
 IconData achievementIcon(AchievementMetric m) => switch (m) {
@@ -331,4 +334,5 @@ IconData achievementIcon(AchievementMetric m) => switch (m) {
   AchievementMetric.partyWins => Icons.groups,
   AchievementMetric.events => Icons.celebration,
   AchievementMetric.purchases => Icons.storefront,
+  AchievementMetric.privacy => Icons.shield_outlined,
 };

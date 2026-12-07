@@ -17,6 +17,7 @@ import '../model/reward.dart';
 import '../notify/daily_reminder.dart';
 import '../party/party_data.dart';
 import '../party/party_pages.dart';
+import '../privacy/privacy_quest.dart';
 import '../tasks/linked_tasks.dart';
 import '../tasks/tasks_bridge.dart';
 import '../ui/home_page.dart';
@@ -194,6 +195,7 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
   bool _applyingTicks = false;
   Timer? _tasksSoon;
   bool _rewardingTasks = false;
+  bool _rewardingPrivacy = false;
 
   @override
   void initState() {
@@ -273,10 +275,32 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
     });
   }
 
+  /// Saves the week's privacy quest reward once it is done, unless this or
+  /// another phone already did (the same id either way).
+  Future<void> _rewardPrivacy() async {
+    final state = ref.read(privacyQuestProvider).value;
+    final rewards = ref.read(rewardsProvider).value;
+    if (state == null || rewards == null || _rewardingPrivacy) return;
+    final reward = PrivacyQuest.reward(state, {
+      for (final r in rewards) r.id,
+    }, ref.read(todayProvider));
+    if (reward == null) return;
+    _rewardingPrivacy = true;
+    try {
+      await ref.read(questsRepositoryProvider).saveReward(reward);
+    } on Object {
+      // Tried again on the next change.
+    } finally {
+      _rewardingPrivacy = false;
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.read(todayProvider.notifier).refresh();
+      // ZT Privacy may have worked out a new score meanwhile.
+      ref.invalidate(privacyAnswerProvider);
       _plan();
       _fillHealth();
       _syncWidgets();
@@ -441,6 +465,8 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
       ref.listen(rewardsProvider, (_, _) => _rewardTasks());
     }
     ref.listen(tasksLinkProvider, (_, _) => _rewardTasks());
+    ref.listen(privacyQuestProvider, (_, _) => _rewardPrivacy());
+    ref.listen(rewardsProvider, (_, _) => _rewardPrivacy());
     ref.listen(goalsProvider, (_, _) {
       _plan();
       _syncWidgets();
