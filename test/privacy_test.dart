@@ -248,6 +248,43 @@ void main() {
       expect(opened, hasLength(1));
     });
 
+    testWidgets('shows with no goals yet, under the first-goal prompt', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 900);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(
+          const Scaffold(body: TodayTab()),
+          privacy: FakePrivacySource(PrivacyScore(summary(2, monday))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final card = find.byKey(const Key('privacy-quest'));
+      expect(card, findsOneWidget);
+      final choose = find.text('Choose a goal');
+      expect(choose, findsOneWidget);
+      expect(
+        tester.getRect(card).top,
+        greaterThanOrEqualTo(tester.getRect(choose).bottom),
+      );
+    });
+
+    testWidgets('no goals and no ZT Privacy: only the first-goal prompt', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const Scaffold(body: TodayTab()),
+          privacy: const FakePrivacySource(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('privacy-quest')), findsNothing);
+      expect(find.byType(ListView), findsNothing);
+    });
+
     testWidgets('no score yet: open ZT Privacy once', (tester) async {
       await pump(tester, const FakePrivacySource(NoPrivacyScore()));
       expect(
