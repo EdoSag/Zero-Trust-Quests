@@ -14,6 +14,7 @@ enum AchievementMetric {
   partyWins,
   events,
   purchases,
+  privacy,
 }
 
 /// One achievement: reach [target] of [metric]. Worked out from the hero's
@@ -59,6 +60,8 @@ abstract final class Achievements {
     Achievement('bosses10', AchievementMetric.partyWins, 10),
     Achievement('firstEvent', AchievementMetric.events, 1),
     Achievement('firstPurchase', AchievementMetric.purchases, 1),
+    Achievement('privacy1', AchievementMetric.privacy, 1),
+    Achievement('privacy10', AchievementMetric.privacy, 10),
   ];
 
   static int valueOf(AchievementMetric m, HeroStats s) => switch (m) {
@@ -70,6 +73,7 @@ abstract final class Achievements {
     AchievementMetric.partyWins => s.partyWins,
     AchievementMetric.events => s.eventsDone,
     AchievementMetric.purchases => s.purchasesMade,
+    AchievementMetric.privacy => s.privacyWeeks,
   };
 
   static List<AchievementProgress> of(HeroStats s) => [

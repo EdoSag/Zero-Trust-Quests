@@ -12,6 +12,7 @@ import 'package:zerotrust_quests/model/quest.dart';
 import 'package:zerotrust_quests/model/reward.dart';
 import 'package:zerotrust_quests/notify/daily_reminder.dart';
 import 'package:zerotrust_quests/party/party_data.dart';
+import 'package:zerotrust_quests/privacy/privacy_quest.dart';
 import 'package:zerotrust_quests/tasks/linked_tasks.dart';
 
 /// Keeps everything in memory, in place of the encrypted store.
@@ -136,11 +137,13 @@ Widget app(
   String day = '2026-11-17',
   HealthSource health = const NoHealthSource(),
   PreferencesStore? prefs,
+  PrivacySource privacy = const FakePrivacySource(),
   List overrides = const [],
 }) {
   return ProviderScope(
     overrides: [
       ...overrides.cast(),
+      privacySourceProvider.overrideWithValue(privacy),
       ztAppConfigProvider.overrideWithValue(questsAppConfig),
       ztPreferencesStoreProvider.overrideWithValue(
         prefs ?? InMemoryPreferencesStore(),
@@ -207,4 +210,23 @@ class _FixedDay extends TodayNotifier {
   String build() => day;
   @override
   void refresh() {}
+}
+
+/// ZT Privacy on the phone as a test wants it: not installed by default.
+class FakePrivacySource implements PrivacySource {
+  const FakePrivacySource([this.answer = const NoPrivacyApp(), this.opened]);
+
+  final PrivacyAnswer answer;
+
+  /// Counts the times ZT Privacy was opened.
+  final List<void>? opened;
+
+  @override
+  Future<PrivacyAnswer> read() async => answer;
+
+  @override
+  Future<bool> open() async {
+    opened?.add(null);
+    return opened != null;
+  }
 }

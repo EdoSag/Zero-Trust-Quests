@@ -42,6 +42,13 @@ Zero-Trust apps, built on
   lists count. Each task you tick off in them earns 5 to 12 XP by priority,
   and gold, up to 10 tasks a day (repeating tasks count each round). Quests
   only reads your tasks; it never changes them.
+- **Weekly privacy quest** (when ZT Privacy is on the phone): fix one thing
+  ZT Privacy points out this week, or, with nothing to fix, open ZT Privacy
+  and keep it that way. 50 XP and 15 gold once a week (Monday to Sunday),
+  two achievements. Quests reads only ZT Privacy's score, how many things
+  are open and when it checked, on this phone (`PrivacySummaryReader.kt`,
+  same signing key only), never which things or which apps. The week's
+  starting count is kept on this phone.
 - **Achievements:** a gallery on the Hero tab (first quest, streaks, levels,
   epic quests, tasks, bosses, events...), worked out from your progress.
 - **Seasonal events:** limited-time epic quests anyone can join while they
@@ -78,7 +85,8 @@ forget the password. How the keys work:
   goals.
 - Widgets show only numbers until "Show details on the home screen" is on.
 - Health Connect is read on the phone only, and ZT Tasks is only read,
-  never changed.
+  never changed. From ZT Privacy, only the score and how many things are
+  open, on this phone.
 
 ## One account, one core
 

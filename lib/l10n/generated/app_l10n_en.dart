@@ -1386,4 +1386,58 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get statBosses => 'Bosses';
+
+  @override
+  String get privacyQuestTitle => 'Privacy quest of the week';
+
+  @override
+  String privacyQuestFix(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Fix one of the $n things ZT Privacy points out',
+      one: 'Fix the one thing ZT Privacy points out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyQuestClear =>
+      'Open ZT Privacy this week with nothing to fix';
+
+  @override
+  String get privacyQuestCheck => 'Open ZT Privacy this week to check';
+
+  @override
+  String privacyQuestDone(int xp) {
+    return 'Done this week: $xp XP';
+  }
+
+  @override
+  String get privacyQuestNoScore => 'Open ZT Privacy once to start';
+
+  @override
+  String privacyQuestReward(int xp, int gold) {
+    return '$xp XP and $gold gold, once a week. Quests sees only the score and how many things are open, never which.';
+  }
+
+  @override
+  String get privacyNotOpened => 'ZT Privacy didn\'t open.';
+
+  @override
+  String get achPrivacy1 => 'Privacy first';
+
+  @override
+  String get achPrivacy10 => 'Privacy habit';
+
+  @override
+  String achDoPrivacy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Finish $n weekly privacy quests',
+      one: 'Finish a weekly privacy quest',
+    );
+    return '$_temp0';
+  }
 }

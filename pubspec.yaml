@@ -1,7 +1,7 @@
 name: zerotrust_quests
 description: "Zero-Trust Quests: daily quests from your own goals, with XP, gold and levels. End-to-end encrypted."
 publish_to: none
-version: 0.5.1+8
+version: 0.6.0+9
 
 environment:
   sdk: ^3.9.0
