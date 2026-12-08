@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zt_sharing_ui/zt_sharing_ui.dart';
 
 import '../data/quests_store.dart';
@@ -35,6 +36,20 @@ class PartyTab extends ConsumerWidget {
     final l = context.l10n;
     final state = ref.watch(partiesProvider).value;
     final parties = state?.parties ?? const <PartyData>[];
+    // Parties are shared through the account: a hero kept on this device
+    // only reads what a party is, and that it needs an account.
+    if (ref.watch(ztLocalVaultOpenProvider)) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(12, 32, 12, 96),
+        children: [
+          EmptyState(
+            icon: Icons.groups_outlined,
+            title: l.tabParty,
+            body: '${l.partyIntro}\n\n${ZtL10n.of(context).errNeedsAccount}',
+          ),
+        ],
+      );
+    }
     return RefreshIndicator(
       onRefresh: () async {
         try {
