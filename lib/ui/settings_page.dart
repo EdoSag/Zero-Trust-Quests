@@ -87,7 +87,8 @@ class QuestsSettingsPage extends ConsumerWidget {
                 .setReminder(picked.hour * 60 + picked.minute);
           },
         ),
-        const TasksLinkTile(),
+        // ZT Tasks is read through the account.
+        if (!ref.watch(ztLocalVaultOpenProvider)) const TasksLinkTile(),
         SwitchListTile(
           secondary: const Icon(Icons.widgets_outlined),
           title: Text(l.widgetDetails),
