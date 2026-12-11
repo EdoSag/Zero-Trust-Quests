@@ -381,5 +381,16 @@
   "eventOnly": "אירוע",
   "eventEmblemLocked": "מתקבל כשמסיימים אירוע עונתי.",
   "statTasks": "מטלות",
-  "statBosses": "מפלצות"
+  "statBosses": "מפלצות",
+  "privacyQuestTitle": "משימת הפרטיות של השבוע",
+  "privacyQuestFix": "{n, plural, =1{לתקן את הדבר ש-ZT Privacy מצביעה עליו} other{לתקן אחד מ-{n} הדברים ש-ZT Privacy מצביעה עליהם}}",
+  "privacyQuestClear": "לפתוח את ZT Privacy השבוע בלי שום דבר לתקן",
+  "privacyQuestCheck": "לפתוח את ZT Privacy השבוע כדי לבדוק",
+  "privacyQuestDone": "בוצע השבוע: {xp} XP",
+  "privacyQuestNoScore": "יש לפתוח את ZT Privacy פעם אחת כדי להתחיל",
+  "privacyQuestReward": "{xp} XP ו-{gold} זהב, פעם בשבוע. Quests רואה רק את הציון וכמה דברים פתוחים, אף פעם לא אילו.",
+  "privacyNotOpened": "ZT Privacy לא נפתחה.",
+  "achPrivacy1": "פרטיות קודם כול",
+  "achPrivacy10": "פרטיות כהרגל",
+  "achDoPrivacy": "{n, plural, =1{להשלים משימת פרטיות שבועית} other{להשלים {n} משימות פרטיות שבועיות}}"
 }

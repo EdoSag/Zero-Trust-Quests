@@ -17,6 +17,8 @@ import 'hero_card.dart';
 import 'labels.dart';
 import 'quest_card.dart';
 import '../party/party_pages.dart';
+import '../privacy/privacy_quest.dart';
+import '../privacy/privacy_today.dart';
 import '../tasks/tasks_today.dart';
 
 /// Today's daily quests, one per goal, under the hero card. Epic quests a
@@ -46,7 +48,7 @@ class TodayTab extends ConsumerWidget {
         if (!g.archived) g,
     ];
     if (active.isEmpty) {
-      return EmptyState(
+      final empty = EmptyState(
         icon: Icons.flag_outlined,
         title: l.firstGoalTitle,
         body: l.firstGoalBody,
@@ -56,6 +58,13 @@ class TodayTab extends ConsumerWidget {
           label: Text(l.chooseGoal),
           onPressed: () => openGoalWizard(context),
         ),
+      );
+      // The privacy quest needs no goal, so it shows here too.
+      final privacy = ref.watch(privacyAnswerProvider).value;
+      if (privacy == null || privacy is NoPrivacyApp) return empty;
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+        children: [empty, const PrivacyQuestCard()],
       );
     }
     final cards = <Widget>[];
@@ -101,6 +110,7 @@ class TodayTab extends ConsumerWidget {
             ),
           ),
         const TasksTodayCard(),
+        const PrivacyQuestCard(),
       ],
     );
   }

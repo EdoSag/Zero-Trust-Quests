@@ -385,5 +385,25 @@ void main() {
       );
       expect(create.onPressed, isNull);
     });
+
+    testWidgets('without an account the party tab says parties need one', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const HomePage(),
+          overrides: [ztLocalVaultOpenProvider.overrideWithValue(true)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Party'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start a party'), findsNothing);
+      expect(find.text('Join with an invite'), findsNothing);
+      expect(
+        find.textContaining('This needs an account. Sign in to use it.'),
+        findsOneWidget,
+      );
+    });
   });
 }
