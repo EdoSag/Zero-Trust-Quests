@@ -44,14 +44,14 @@
                  native link handling in MainActivity), not Flutter's router: AppGate has no
                  route for them. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
-            <!-- Password-reset emails: https://zerotrust.bz/auth/quests/?code=… (see EmailLinks). -->
+            <!-- Password-reset emails: https://zerotrust.bz/auth/quests/?code=… (the core's ZtEmailLinks). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="zerotrust.bz" android:pathPrefix="/auth/quests/"/>
             </intent-filter>
-            <!-- Party invites: https://zerotrust.bz/join/quests#zt1.quests.… (see EmailLinks). -->
+            <!-- Party invites: https://zerotrust.bz/join/quests#zt1.quests.… (PartyInvites, through the core's ZtEmailLinks). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

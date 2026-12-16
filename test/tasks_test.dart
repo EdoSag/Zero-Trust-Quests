@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zt_suite_items/zt_suite_items.dart';
 import 'package:zerotrust_quests/engine/hero.dart';
 import 'package:zerotrust_quests/model/goal.dart';
 import 'package:zerotrust_quests/model/quest.dart';
@@ -14,7 +15,7 @@ import 'support/app.dart';
 const today = '2026-11-17';
 const link = TasksLink(lists: {'default': '2026-11-15', 'work': today});
 
-LinkedTask task(
+SuiteTask task(
   String id, {
   String list = 'default',
   bool completed = false,
@@ -23,20 +24,20 @@ LinkedTask task(
   bool repeats = false,
   bool deleted = false,
   String priority = 'medium',
-}) => LinkedTask(
+}) => SuiteTask(
   id: id,
   title: 'Task $id',
   listId: list,
   priority: priority,
   completed: completed,
   completedAt: completedAt,
-  dueDay: due,
+  due: due == null ? null : DateTime.parse(due),
   repeats: repeats,
   deleted: deleted,
 );
 
 TaskRewardPlan plan(
-  List<LinkedTask> tasks, {
+  List<SuiteTask> tasks, {
   Set<String> existing = const {},
   Map<String, String> seen = const {},
   TasksLink l = link,
@@ -72,19 +73,25 @@ void main() {
             'recurrence': {'frequency': 'daily'},
           },
         ),
+        ('old', {'title': 'Archived', 'isArchived': true, 'isCompleted': true}),
         ('l1', {'kind': 'task_list', 'name': 'Work'}),
         ('x', {'kind': 'template', 'title': 'A template'}),
+        ('gone', null),
         ('bad', {'title': 3}),
       ]);
-      expect(snap.tasks.map((t) => t.id), ['t1', 't2']);
+      // Archived tasks are not live in ZT Tasks and earn nothing here. A
+      // task without a readable title is an untitled task (the suite's
+      // task reader).
+      expect(snap.tasks.map((t) => t.id), ['t1', 't2', 'bad']);
+      expect(snap.tasks.last.title, isEmpty);
       final t1 = snap.tasks.first;
       expect(t1.listId, 'work');
       expect(t1.priority, 'high');
       expect(t1.completed, isTrue);
       expect(t1.dueDay, '2026-11-17');
       expect(t1.repeats, isFalse);
-      expect(snap.tasks.last.listId, LinkedTaskList.defaultId);
-      expect(snap.tasks.last.repeats, isTrue);
+      expect(snap.tasks[1].listId, SuiteTaskList.defaultId);
+      expect(snap.tasks[1].repeats, isTrue);
       // The default list is always there, first.
       expect(snap.lists.map((l) => l.id), ['default', 'l1']);
     });
@@ -214,8 +221,8 @@ void main() {
               (ref) => Stream.value(
                 const TasksSnapshot(
                   lists: [
-                    LinkedTaskList(id: 'default', name: ''),
-                    LinkedTaskList(id: 'work', name: 'Work'),
+                    SuiteTaskList(id: 'default', name: ''),
+                    SuiteTaskList(id: 'work', name: 'Work'),
                   ],
                   refreshOk: true,
                 ),

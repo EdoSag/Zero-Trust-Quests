@@ -62,44 +62,35 @@ final heroCollection = ZtCollection<HeroLook>(
   idOf: (_) => heroItemId,
 );
 
-Stream<List<T>> _watch<T>(Ref ref, ZtCollection<T> c) async* {
-  final store = await ref.watch(ztLocalStoreProvider.future);
-  if (store is ZtLocalStore) {
-    yield* c.watch(store);
-  } else {
-    yield await c.list(store);
-  }
-}
-
 final goalsProvider = StreamProvider<List<Goal>>((ref) {
-  return _watch(
+  return ztWatchCollection(
     ref,
     goalsCollection,
   ).map((l) => [...l]..sort((a, b) => a.createdDay.compareTo(b.createdDay)));
 });
 
 final questsProvider = StreamProvider<List<Quest>>(
-  (ref) => _watch(ref, questsCollection),
+  (ref) => ztWatchCollection(ref, questsCollection),
 );
 
 final purchasesProvider = StreamProvider<List<Purchase>>(
-  (ref) => _watch(ref, purchasesCollection),
+  (ref) => ztWatchCollection(ref, purchasesCollection),
 );
 
 final rewardsProvider = StreamProvider<List<Reward>>((ref) {
-  return _watch(ref, rewardsCollection).map((l) => [...l.nonNulls]);
+  return ztWatchCollection(ref, rewardsCollection).map((l) => [...l.nonNulls]);
 });
 
 /// Which ZT Tasks lists count in Quests.
 final tasksLinkProvider = StreamProvider<TasksLink>((ref) {
-  return _watch(
+  return ztWatchCollection(
     ref,
     tasksLinkCollection,
   ).map((l) => l.isEmpty ? const TasksLink() : l.first);
 });
 
 final heroLookProvider = StreamProvider<HeroLook>((ref) {
-  return _watch(
+  return ztWatchCollection(
     ref,
     heroCollection,
   ).map((l) => l.isEmpty ? const HeroLook() : l.first);
