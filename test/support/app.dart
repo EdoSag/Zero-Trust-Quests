@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zt_reminders/zt_reminders.dart';
 import 'package:zerotrust_quests/app/quests_config.dart';
 import 'package:zerotrust_quests/data/quests_store.dart';
 import 'package:zerotrust_quests/health/health_source.dart';
@@ -149,7 +150,9 @@ Widget app(
         prefs ?? InMemoryPreferencesStore(),
       ),
       healthSourceProvider.overrideWithValue(health),
-      dailyReminderProvider.overrideWithValue(NoopDailyReminder()),
+      questsRemindersProvider.overrideWithValue(
+        ZtReminders(platform: ZtMemoryNotifications()),
+      ),
       todayProvider.overrideWith(() => _FixedDay(day)),
       questsRepositoryProvider.overrideWith(
         (ref) => repo = MemoryRepository(

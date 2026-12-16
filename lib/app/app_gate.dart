@@ -16,6 +16,7 @@ import '../model/quest.dart';
 import '../model/reward.dart';
 import '../notify/daily_reminder.dart';
 import '../party/party_data.dart';
+import '../party/party_invites.dart';
 import '../party/party_pages.dart';
 import '../privacy/privacy_quest.dart';
 import '../tasks/linked_tasks.dart';
@@ -24,8 +25,8 @@ import '../ui/common.dart';
 import '../ui/home_page.dart';
 import '../ui/quest_actions.dart';
 import '../widgets/quests_widgets.dart';
+import 'quests_config.dart';
 import 'quests_settings.dart';
-import 'email_links.dart';
 
 ReminderTexts _reminderTexts(AppL10n l) => ReminderTexts(
   channel: l.reminderChannel,
@@ -62,15 +63,18 @@ class AppGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtAccountGate(
-      emailRedirectTo: EmailLinks.confirmed,
-      passwordResetRedirectTo: EmailLinks.passwordReset,
+      // The links in account emails (the core's ZtEmailLinks, started by
+      // ztRunApp): https://zerotrust.bz/auth/confirmed/ and
+      // https://zerotrust.bz/auth/quests/, as before.
+      emailRedirectTo: ZtEmailLinks.confirmed,
+      passwordResetRedirectTo: ZtEmailLinks.passwordResetFor(
+        questsAppConfig.appId,
+      ),
       beforeOpen: (result) => _beforeOpen(ref, result),
       onSignedOut: () {
-        // The reminder belongs to this account, not the next.
-        ref
-            .read(dailyReminderProvider)
-            .schedule(null, _reminderTexts(currentL10n))
-            .ignore();
+        // The reminder belongs to this account, not the next. Also stops
+        // a reminder sync still running.
+        ref.read(questsRemindersProvider).cancelAll().ignore();
         // So do the widgets' content and the ticks queued on them.
         ref.read(questsWidgetsProvider).signedOut().ignore();
       },
@@ -111,7 +115,7 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
       const Duration(minutes: 15),
       (_) => _fillHealth(),
     );
-    EmailLinks.invites.addListener(_takeInvites);
+    PartyInvites.waiting.addListener(_takeInvites);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _plan();
       _fillHealth();
@@ -127,14 +131,14 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
     _healthTimer?.cancel();
     _widgetsSoon?.cancel();
     _tasksSoon?.cancel();
-    EmailLinks.invites.removeListener(_takeInvites);
+    PartyInvites.waiting.removeListener(_takeInvites);
     super.dispose();
   }
 
   /// Party invite links the app was opened with (also while it was locked).
   Future<void> _takeInvites() async {
     if (!mounted) return;
-    for (final link in EmailLinks.takeInvites()) {
+    for (final link in PartyInvites.take()) {
       if (!mounted) return;
       // Parties go through the account: not for a hero kept on this
       // device only.
@@ -282,9 +286,12 @@ class _QuestsHomeState extends ConsumerState<QuestsHome>
     if (key == _reminderShown) return;
     _reminderShown = key;
     try {
-      await ref
-          .read(dailyReminderProvider)
-          .schedule(minutes, _reminderTexts(l), skipToday: allDone);
+      await DailyReminder.sync(
+        ref.read(questsRemindersProvider),
+        minutes,
+        _reminderTexts(l),
+        skipToday: allDone,
+      );
     } on Object {
       _reminderShown = null;
     }

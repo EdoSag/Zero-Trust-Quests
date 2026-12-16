@@ -1,6 +1,5 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timezone/timezone.dart' as tz;
+import 'package:zt_reminders/zt_reminders.dart';
 
 /// The reminder's texts, in the app's language.
 class ReminderTexts {
@@ -14,125 +13,93 @@ class ReminderTexts {
   final String body;
 }
 
-/// "Your quests are waiting", once a day at the chosen time. The text never
-/// names a goal or a quest, so nothing private shows on the lock screen.
-abstract class DailyReminder {
-  Future<bool> requestPermission();
-
-  /// Sets the next [days] reminders at [minutes] after midnight (local
-  /// time), skipping today when [skipToday]. Null [minutes] cancels them.
-  Future<void> schedule(
-    int? minutes,
-    ReminderTexts texts, {
-    bool skipToday = false,
-    int days = 7,
-  });
-}
-
-class NoopDailyReminder implements DailyReminder {
-  int? scheduled;
-  @override
-  Future<bool> requestPermission() async => true;
-  @override
-  Future<void> schedule(
-    int? minutes,
-    ReminderTexts texts, {
-    bool skipToday = false,
-    int days = 7,
-  }) async => scheduled = minutes;
-}
-
-final dailyReminderProvider = Provider<DailyReminder>(
-  (ref) => LocalDailyReminder(FlutterLocalNotificationsPlugin()),
+/// The phone's reminders (the suite's zt_reminders). Tests put one on
+/// `ZtMemoryNotifications` in its place.
+final questsRemindersProvider = Provider<ZtReminders>(
+  (ref) => ZtReminders.forThisPlatform(),
 );
 
-class LocalDailyReminder implements DailyReminder {
-  LocalDailyReminder(this._plugin);
-  final FlutterLocalNotificationsPlugin _plugin;
-  Future<void>? _ready;
+/// "Your quests are waiting", once a day at the chosen time. The text never
+/// names a goal or a quest, so nothing private shows on the lock screen.
+///
+/// The channel id and the notification ids are the ones Quests always
+/// used, so the person's channel settings stay and nothing shows twice.
+abstract final class DailyReminder {
+  /// The notification channel's id. Never changes.
+  static const channelId = 'daily_quests';
 
-  static const _firstId = 100;
-  static const _maxDays = 14;
+  /// Dated reminders use [firstId] + the day (0 is today), up to
+  /// [maxDays] days.
+  static const firstId = 100;
+  static const maxDays = 14;
 
-  /// Repeats every day after the dated ones, so the reminder keeps coming
-  /// when the app stays closed for longer than [days].
-  static const _repeatId = _firstId + _maxDays;
+  /// The reminder that repeats every day.
+  static const repeatId = firstId + maxDays;
 
-  Future<void> _init() => _ready ??= _plugin.initialize(
-    settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestSoundPermission: false,
-        requestBadgePermission: false,
-      ),
-    ),
+  static ZtReminderChannel channel(String name) => ZtReminderChannel(
+    id: channelId,
+    name: name,
+    importance: Importance.defaultImportance,
+    priority: Priority.defaultPriority,
   );
 
-  @override
-  Future<bool> requestPermission() async {
-    await _init();
-    final android = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    if (android != null) {
-      return await android.requestNotificationsPermission() ?? true;
-    }
-    final ios = _plugin
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >();
-    if (ios != null) {
-      return await ios.requestPermissions(alert: true, sound: true) ?? false;
-    }
-    return true;
-  }
-
-  @override
-  Future<void> schedule(
+  /// The reminders to keep on the phone for a reminder at [minutes] after
+  /// midnight (local time), none when [minutes] is null.
+  ///
+  /// It repeats every day, at that time on the phone's clock, so it keeps
+  /// coming when the app stays closed. When [skipToday] (today's quests
+  /// are done) and today's time is still to come, it skips today: the next
+  /// [maxDays] - 1 days get a reminder each instead, and the daily one is
+  /// set again the next time the app looks.
+  static List<ZtReminder> wanted(
     int? minutes,
     ReminderTexts texts, {
     bool skipToday = false,
-    int days = 7,
-  }) async {
-    await _init();
-    for (var i = 0; i < _maxDays; i++) {
-      await _plugin.cancel(id: _firstId + i);
+    required DateTime now,
+  }) {
+    if (minutes == null) return const [];
+    final hour = minutes ~/ 60;
+    final minute = minutes % 60;
+    final ch = channel(texts.channel);
+    final todayAt = DateTime(now.year, now.month, now.day, hour, minute);
+    if (skipToday && todayAt.isAfter(now)) {
+      return [
+        for (var i = 1; i < maxDays; i++)
+          ZtReminder.at(
+            id: firstId + i,
+            at: DateTime(now.year, now.month, now.day + i, hour, minute),
+            title: texts.title,
+            body: texts.body,
+            channel: ch,
+          ),
+      ];
     }
-    await _plugin.cancel(id: _repeatId);
-    if (minutes == null) return;
-    final now = DateTime.now();
-    for (var i = 0; i <= days; i++) {
-      final at = DateTime(
-        now.year,
-        now.month,
-        now.day + i,
-        minutes ~/ 60,
-        minutes % 60,
-      );
-      if (!at.isAfter(now) || (i == 0 && skipToday)) continue;
-      // The last one repeats daily at the same time (UTC, so it can drift
-      // by an hour over a daylight saving change until the app opens).
-      final last = i == days;
-      await _plugin.zonedSchedule(
-        id: last ? _repeatId : _firstId + i,
+    return [
+      ZtReminder.repeating(
+        id: repeatId,
+        repeat: ZtRepeat.daily(hour, minute),
         title: texts.title,
         body: texts.body,
-        // An absolute instant, so the time zone database doesn't matter.
-        scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            'daily_quests',
-            texts.channel,
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
-          iOS: const DarwinNotificationDetails(),
-        ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: last ? DateTimeComponents.time : null,
-      );
+        channel: ch,
+      ),
+    ];
+  }
+
+  /// Makes the phone's reminders match [wanted]: also cancels Quests'
+  /// earlier ones that are no longer wanted.
+  static Future<void> sync(
+    ZtReminders reminders,
+    int? minutes,
+    ReminderTexts texts, {
+    bool skipToday = false,
+    DateTime? now,
+  }) async {
+    if (minutes != null) {
+      // Named in the app's language (Android's notification settings).
+      await reminders.createChannels([channel(texts.channel)]);
     }
+    await reminders.sync(
+      wanted(minutes, texts, skipToday: skipToday, now: now ?? DateTime.now()),
+    );
   }
 }

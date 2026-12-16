@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zt_suite_items/zt_suite_items.dart';
 
 import '../data/quests_store.dart';
 import '../engine/hero.dart';
@@ -23,9 +24,8 @@ class TasksLinkTile extends ConsumerWidget {
         link.isOn ? l.tasksLinkOn(link.lists.length) : l.tasksLinkOff,
       ),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const TasksLinkPage())),
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const TasksLinkPage())),
     );
   }
 }
@@ -38,7 +38,7 @@ class TasksLinkPage extends ConsumerWidget {
     final l = context.l10n;
     final link = ref.watch(tasksLinkProvider).value ?? const TasksLink();
     final snapshot = ref.watch(tasksSnapshotProvider);
-    final lists = snapshot.value?.lists ?? const <LinkedTaskList>[];
+    final lists = snapshot.value?.lists ?? const <SuiteTaskList>[];
     final refreshOk = snapshot.value?.refreshOk;
     final onlyDefault =
         lists.length == 1 &&
