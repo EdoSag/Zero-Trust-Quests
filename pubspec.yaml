@@ -24,9 +24,10 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      # The Core 1.4.0 commit. The other Core packages reach the core by
-      # this commit, and pub needs them all to name the core the same way.
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      # Core Dev at the release D commit, not a release (v1.4.0 is the latest
+      # tag). The other Core packages reach the core by this commit, and pub
+      # needs them all to name the core the same way.
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   # The shared sharing screens (people, invite by link or QR, join, compare
   # codes), the same in every Zero-Trust app. Same commit as the core pin.
   # Used by parties.
@@ -34,21 +35,21 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_sharing_ui
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   # Reading ZT Tasks' items (ZT Tasks' key, a read-only copy kept up to
   # date, the task reader). Same commit as the core pin.
   zt_suite_items:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_suite_items
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   # The daily "your quests are ready" reminder, scheduled on the phone.
   # Same commit as the core pin.
   zt_reminders:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_reminders
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
   flutter_dotenv: ^6.0.1
@@ -67,7 +68,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
